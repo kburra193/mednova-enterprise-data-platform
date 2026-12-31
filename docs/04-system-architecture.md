@@ -63,7 +63,7 @@ flowchart LR
 | Parquet lake | Bronze, Silver, Gold history | Cheap, columnar, replayable |
 | Snowflake (CLOUD) | Cloud analytical warehouse | Elastic SQL and governance features |
 
-Honest note: PostgreSQL `jsonb` could replace MongoDB here. MongoDB is included because the role asks for NoSQL experience.
+Honest note: PostgreSQL `jsonb` could replace MongoDB here. MongoDB is included to demonstrate a document database.
 
 ## 4. Medallion layers
 
@@ -184,7 +184,7 @@ Production designs would add: Glue or EMR (managed Spark), Step Functions or Air
 
 | Decision | Chosen | Alternative | Why | What we give up |
 |---|---|---|---|---|
-| Processing | PySpark | pandas, DuckDB, dbt only | Role alignment; scales out | Overhead and setup for this volume |
+| Processing | PySpark | pandas, DuckDB, dbt only | Scales out; widely used | Overhead and setup for this volume |
 | Transform location | ETL in Spark to Gold, then load | ELT inside Snowflake | Works offline; portable | Less Snowflake-native practice, addressed by an ELT exercise in Phase 7 |
 | Table format | Parquet | Delta, Iceberg | Learn fundamentals first | Atomic updates |
 | Orchestration | Python CLI plus run table | Airflow, Dagster | Fewer moving parts | No scheduler UI or backfill tooling |

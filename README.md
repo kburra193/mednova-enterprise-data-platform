@@ -1,8 +1,8 @@
 # MedNova Enterprise Data Platform
 
-A portfolio and learning project: a data platform design for a **fictional** five-hospital health system that receives 500,000 claims per month.
+A demonstration and learning project: a data platform design for a **fictional** five-hospital health system that receives 500,000 claims per month.
 
-> **Synthetic data only.** MedNova is invented. No real patients, providers, payers or claims are used, and any resemblance to a real organisation is coincidental. This project is not affiliated with or endorsed by AHEAD, and it is **not** a HIPAA-compliant system.
+> **Synthetic data only.** MedNova is invented. No real patients, providers, payers or claims are used, and any resemblance to a real organisation is coincidental. It is **not** a HIPAA-compliant system.
 
 ## Current status
 
@@ -62,8 +62,7 @@ Solid lines are the local platform. Dotted lines are cloud integrations.
 | 4 | [System architecture](docs/04-system-architecture.md) | Components, data flows, AWS design, security, monitoring, recovery, deployment |
 | 5 | [Data model](docs/05-data-model.md) | Operational model, medallion layers, star schema, data quality |
 | 6 | [Implementation roadmap](docs/06-implementation-roadmap.md) | Phases, timeline, exit criteria, costs |
-| 7 | [Interview preparation](docs/07-interview-preparation.md) | STAR method, likely questions, honest talking points |
-| 8 | [Technology coverage](docs/08-technology-coverage.md) | Why each technology, its alternatives, role-requirement mapping |
+| 8 | [Technology coverage](docs/08-technology-coverage.md) | Why each technology and its alternatives |
 
 Contributors and AI agents: read [AGENTS.md](AGENTS.md) first.
 

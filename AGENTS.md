@@ -1,7 +1,7 @@
 # Instructions for AI agents and contributors
 
 ## Project
-MedNova is a synthetic healthcare data platform used as a portfolio and learning project. The owner is learning while building.
+MedNova is a synthetic healthcare data platform used as a demonstration and learning project. The owner is learning while building.
 
 ## Phase gate
 - Work on **one phase at a time**, as defined in `docs/06-implementation-roadmap.md`.
@@ -13,7 +13,7 @@ MedNova is a synthetic healthcare data platform used as a portfolio and learning
 2. Never call something built, integrated or tested unless it was run and the evidence is in the repo.
 3. Never invent performance, cost or quality results. Targets are written as targets; measurements record the date, machine, data volume and command.
 4. Never claim HIPAA or any other compliance.
-5. STAR stories may only use results that actually happened.
+5. Keep public files vendor- and employer-neutral. Personal material goes in `private/` (ignored by Git).
 
 ## Data rules
 - Synthetic data only, generated from a recorded random seed.

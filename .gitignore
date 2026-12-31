@@ -1,3 +1,6 @@
+# Personal material, never published
+/private/
+
 # Secrets
 .env
 .env.*

@@ -36,7 +36,7 @@ KPI definitions are a discovery item: each must be confirmed with finance before
 | FR-15 | Deploy an event-driven AWS ingestion path | S | 8 | P2, P6 |
 | FR-16 | Reprocess any batch from Bronze on request | M | 3 | P4 |
 | FR-17 | Role-based access with patient field masking | M | 5 | P5 |
-| FR-18 | Public, read-only demo using synthetic data | S | 10 | portfolio |
+| FR-18 | Public, read-only demo using synthetic data | S | 10 | demonstration |
 
 ## Nonfunctional requirements
 
