@@ -1,0 +1,65 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.aws/
+credentials*.json
+secrets.toml
+.snowflake/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# Node / React
+node_modules/
+*.tsbuildinfo
+.vite/
+coverage/
+
+# Data and lake outputs (synthetic, but regenerate instead of committing)
+/data/
+/lake/
+*.parquet
+*.crc
+*.dump
+!tests/fixtures/**
+
+# Spark / Hadoop / Databricks
+spark-warehouse/
+metastore_db/
+derby.log
+checkpoints/
+.databricks/
+
+# Terraform and AWS build artefacts
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+*.tfplan
+*.zip
+.aws-sam/
+
+# Logs, editors, OS
+*.log
+logs/
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.claude/settings.local.json
+.DS_Store
+Thumbs.db
