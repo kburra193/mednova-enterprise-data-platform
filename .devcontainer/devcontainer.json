@@ -1,0 +1,8 @@
+{
+  "name": "mednova",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": { "version": "17", "installMaven": "false" }
+  },
+  "postCreateCommand": "pip install -e '.[dev,spark]' -c constraints.txt"
+}

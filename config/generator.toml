@@ -1,0 +1,20 @@
+# Settings for the synthetic data generator. Command line options override these.
+seed = 42
+claims = 17000            # unique claims; adjustments and duplicates add rows
+patients = 12000
+providers = 2000
+service_start = 2026-10-01
+service_end = 2026-12-29
+as_of = 2026-12-31        # nothing is adjudicated after this date
+adjustment_rate = 0.03    # share of claims that receive a version 2
+
+[defect_rates]            # share of unique claims; each claim gets at most one defect
+missing_patient_id = 0.004     # DQ-01
+exact_duplicate = 0.008        # DQ-02
+conflicting_duplicate = 0.003  # DQ-02
+negative_charge = 0.003        # DQ-03
+unknown_procedure = 0.005      # DQ-04
+total_mismatch = 0.005         # DQ-05
+date_order = 0.004             # DQ-06
+unknown_payer = 0.003          # DQ-07
+paid_exceeds_allowed = 0.004   # DQ-09

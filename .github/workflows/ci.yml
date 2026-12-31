@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Lint, test and secret scan (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: constraints.txt
+      - run: pip install -e ".[dev]" -c constraints.txt
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest -m "not spark"
+      - name: Secret scan
+        if: runner.os == 'Linux'
+        run: git ls-files -z | xargs -0 detect-secrets-hook
+
+  spark:
+    name: PySpark smoke test and full dataset
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: constraints.txt
+      - run: pip install -e ".[dev,spark]" -c constraints.txt
+      - name: Spark smoke test
+        run: pytest -m spark -s -v
+        env:
+          REQUIRE_SPARK: "1"
+      - name: Generate and validate the full dataset
+        run: |
+          set -o pipefail
+          python -m mednova.generator | tee generate.txt
+          python -m mednova.validation | tee validate.txt
+          echo "::notice title=Full dataset::$(grep -E 'unique_claims|delivered|events|injected' generate.txt | tr -s ' ' | tr '\n' ';') $(tail -n 1 validate.txt)"
+          echo "::notice title=Manifest fingerprint::$(sha256sum data/raw/manifest/manifest.json | cut -c1-16)"
