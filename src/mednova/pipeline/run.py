@@ -139,6 +139,25 @@ def _check_amounts(spark: SparkSession, folder: Path) -> dict:
     return {"claim_billed": str(claim.billed), "line_billed": str(lines.billed)}
 
 
+def describe(spark: SparkSession, lake: Path) -> dict:
+    """What an operator wants to know after a run: why records failed and how data is laid out."""
+    rows = (
+        spark.read.parquet(str(lake / "quarantine" / "record"))
+        .select("dataset", F.explode("reason_codes").alias("reason"))
+        .groupBy("dataset", "reason")
+        .count()
+        .orderBy("dataset", "reason")
+        .collect()
+    )
+    return {
+        "quarantine_by_reason": {f"{r.dataset} {r.reason}": r["count"] for r in rows},
+        "partitions": {
+            table: sorted(p.name for p in (lake / "silver" / table).glob(f"{column}=*"))
+            for table, column in PARTITIONS.items()
+        },
+    }
+
+
 def _publish(staging: Path, lake: Path) -> None:
     """Swap the new tables in. A failed run never reaches this, so old data stays."""
     for name in ("silver", "quarantine"):
@@ -169,6 +188,7 @@ def run_pipeline(spark: SparkSession, source: Path, lake: Path) -> dict:
         with run.stage("publish"):
             _publish(staging, lake)
             run.data["fingerprint"] = fingerprint(spark, lake / "silver")
+            run.data.update(describe(spark, lake))
     except Exception as error:
         shutil.rmtree(staging, ignore_errors=True)
         run.finish("failed", f"{type(error).__name__}: {error}")

@@ -23,6 +23,8 @@ def main(lake: str) -> int:
         f"seconds={first['seconds']}",
         f"::notice title=Run 2 (rerun)::new files={second['bronze']['files_new']} "
         f"skipped={second['bronze']['files_skipped']} seconds={second['seconds']}",
+        f"::notice title=Quarantine by reason::{first['quarantine_by_reason']}",
+        f"::notice title=Silver partitions::{first['partitions']}",
         f"::notice title=Idempotency::identical counts and table fingerprints: {same}",
     ]
     print("\n".join(lines))
