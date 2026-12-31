@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "milestone/**"]
   pull_request:
   workflow_dispatch:
 
@@ -33,7 +33,7 @@ jobs:
         run: git ls-files -z | xargs -0 detect-secrets-hook
 
   spark:
-    name: PySpark smoke test and full dataset
+    name: PySpark tests and full pipeline
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -47,7 +47,7 @@ jobs:
           cache: pip
           cache-dependency-path: constraints.txt
       - run: pip install -e ".[dev,spark]" -c constraints.txt
-      - name: Spark smoke test
+      - name: Spark tests
         run: pytest -m spark -s -v
         env:
           REQUIRE_SPARK: "1"
@@ -58,3 +58,19 @@ jobs:
           python -m mednova.validation | tee validate.txt
           echo "::notice title=Full dataset::$(grep -E 'unique_claims|delivered|events|injected' generate.txt | tr -s ' ' | tr '\n' ';') $(tail -n 1 validate.txt)"
           echo "::notice title=Manifest fingerprint::$(sha256sum data/raw/manifest/manifest.json | cut -c1-16)"
+      - name: Run the pipeline twice, verify and query
+        run: |
+          set -o pipefail
+          trap 'echo "::error title=Pipeline step failed::$(tail -n 25 step.log | cut -c1-200 | sed ":a;N;\$!ba;s/\n/%0A/g")"' ERR
+          python -m mednova.pipeline 2>&1 | tee step.log
+          python -m mednova.pipeline 2>&1 | tee step.log
+          python -m mednova.pipeline.verify 2>&1 | tee step.log
+          echo "::notice title=Ground truth::$(grep expected= step.log | tr -s ' ' | tr '\n' ';')"
+          python -m mednova.pipeline.query 2>&1 | tee step.log
+          python scripts/ci_report.py lake
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pipeline-run-logs
+          path: lake/_runs/
+          if-no-files-found: ignore

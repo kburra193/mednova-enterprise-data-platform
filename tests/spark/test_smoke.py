@@ -5,37 +5,11 @@ This is a smoke test, not the Bronze or Silver pipeline (those are Milestone 2).
 
 import csv
 import json
-import os
-import shutil
-import sys
 from decimal import Decimal
 
 import pytest
 
 pytestmark = pytest.mark.spark
-
-# CI sets REQUIRE_SPARK=1 so a missing Java or PySpark fails loudly instead of skipping.
-REQUIRED = os.environ.get("REQUIRE_SPARK") == "1"
-
-
-@pytest.fixture(scope="module")
-def spark():
-    if not REQUIRED and not (shutil.which("java") or os.environ.get("JAVA_HOME")):
-        pytest.skip("Java not found")
-    if not REQUIRED:
-        pytest.importorskip("pyspark")
-    from pyspark.sql import SparkSession
-
-    os.environ.setdefault("PYSPARK_PYTHON", sys.executable)
-    session = (
-        SparkSession.builder.master("local[2]")
-        .appName("mednova-smoke")
-        .config("spark.ui.enabled", "false")
-        .config("spark.sql.shuffle.partitions", "4")
-        .getOrCreate()
-    )
-    yield session
-    session.stop()
 
 
 def expected_totals(root):
