@@ -28,12 +28,11 @@
 
 ## <a id="environment"></a>Development environment
 
-Observed on the development machine on 31 December 2026: Windows 11, Python 3.14, Node 26. No Java or Docker was found on the shell path.
-
-| Choice | Reason |
-|---|---|
-| WSL2 with Ubuntu | Spark and HDFS behave better on Linux (native Windows needs extra Hadoop binaries); common in data engineering |
-| Python 3.12 in a virtual environment | Current PySpark documents 3.11 or newer; 3.12 is a safe choice for library support. 3.14 was not confirmed |
-| Java 17 | Minimum required by current PySpark |
-| Node LTS | More predictable than a non-LTS release |
-| No Docker requirement | One less tool to learn at the start; can be added later |
+| Choice | Reason | Status |
+|---|---|---|
+| Python 3.12 in a virtual environment | Current PySpark documents 3.11 or newer; 3.12 is a safe choice for library support | In use |
+| Java 17 | Minimum required by current PySpark | In CI |
+| Spark in GitHub Actions | No local Java or Linux install needed | In use |
+| Codespaces dev container | Linux, Java and Spark in the browser for hands-on work | Configured, not yet tested |
+| WSL2 with Ubuntu | Local Linux for Spark and HDFS | Deferred until after the MVP |
+| No Docker requirement | One less tool to learn at the start | n/a |

@@ -88,6 +88,6 @@ def test_read_both_layouts_query_and_write_parquet(spark, defective, tmp_path):
 
     java = spark.sparkContext._jvm.java.lang.System.getProperty("java.version")
     print(
-        f"::notice title=Spark smoke::Spark {spark.version}, Java {java}, "
+        f"\n::notice title=Spark smoke::Spark {spark.version}, Java {java}, "
         f"{sum(r.records for r in result)} records reconciled"
     )

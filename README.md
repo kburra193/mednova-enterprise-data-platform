@@ -6,11 +6,12 @@ A demonstration and learning project: a data platform design for a **fictional**
 
 ## Current status
 
-**Phase 0 (discovery and design) is complete and awaiting review. No application code, pipeline or cloud resource exists yet.** Everything described in [docs/](docs/) is a plan.
+**Milestone 1 is complete: a tested synthetic data generator.** No Bronze/Silver/Gold pipeline, API, UI or cloud data service exists yet. [![CI](https://github.com/kburra193/mednova-enterprise-data-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/kburra193/mednova-enterprise-data-platform/actions/workflows/ci.yml)
 
 | Capability | Delivery label | Status | Phase |
 |---|---|---|---|
-| Synthetic data generator (Python) | LOCAL | Planned | 1 |
+| Synthetic data generator (Python) | LOCAL | **Built and tested** | 1 |
+| Continuous integration (GitHub Actions) with PySpark smoke test | CLOUD | **Running** | 1 |
 | PostgreSQL, MongoDB, FastAPI | LOCAL | Planned | 2 |
 | PySpark Bronze/Silver on Parquet | LOCAL | Planned | 3 |
 | Gold star schema and data quality | LOCAL | Planned | 4 |
@@ -62,10 +63,22 @@ Solid lines are the local platform. Dotted lines are cloud integrations.
 | 4 | [System architecture](docs/04-system-architecture.md) | Components, data flows, AWS design, security, monitoring, recovery, deployment |
 | 5 | [Data model](docs/05-data-model.md) | Operational model, medallion layers, star schema, data quality |
 | 6 | [Implementation roadmap](docs/06-implementation-roadmap.md) | Phases, timeline, exit criteria, costs |
+| 7 | [Setup guide](docs/07-setup-guide.md) | How to reproduce the results |
 | 8 | [Technology coverage](docs/08-technology-coverage.md) | Why each technology and its alternatives |
+| 9 | [Milestone 1](docs/09-milestone-1.md) | What was built, why, evidence and limitations |
 
 Contributors and AI agents: read [AGENTS.md](AGENTS.md) first.
 
-## Before Phase 1
+## Quick start
 
-The planned toolchain is **WSL2 (Ubuntu), Python 3.12, Java 17 and Node LTS**. Setup steps will be written and tested in Phase 1. Reasons are in [docs/08](docs/08-technology-coverage.md#environment).
+Needs Python 3.12. Commands are for PowerShell.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python -m pip install -e ".[dev]" -c constraints.txt
+.\.venv\Scripts\python -m mednova.generator
+.\.venv\Scripts\python -m mednova.validation
+.\.venv\Scripts\python -m pytest
+```
+
+Full instructions, including Linux and Spark, are in the [setup guide](docs/07-setup-guide.md).
