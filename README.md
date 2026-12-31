@@ -6,14 +6,14 @@ A demonstration and learning project: a data platform design for a **fictional**
 
 ## Current status
 
-**Milestone 1 is complete: a tested synthetic data generator.** No Bronze/Silver/Gold pipeline, API, UI or cloud data service exists yet. [![CI](https://github.com/kburra193/mednova-enterprise-data-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/kburra193/mednova-enterprise-data-platform/actions/workflows/ci.yml)
+**Milestone 2 is complete: a tested generator and a Spark Bronze and Silver pipeline.** No Gold layer, API, UI or cloud data service exists yet. [![CI](https://github.com/kburra193/mednova-enterprise-data-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/kburra193/mednova-enterprise-data-platform/actions/workflows/ci.yml)
 
 | Capability | Delivery label | Status | Phase |
 |---|---|---|---|
 | Synthetic data generator (Python) | LOCAL | **Built and tested** | 1 |
-| Continuous integration (GitHub Actions) with PySpark smoke test | CLOUD | **Running** | 1 |
+| Continuous integration (GitHub Actions) running tests and the full pipeline | CLOUD | **Running** | 1 |
 | PostgreSQL, MongoDB, FastAPI | LOCAL | Planned | 2 |
-| PySpark Bronze/Silver on Parquet | LOCAL | Planned | 3 |
+| PySpark Bronze/Silver on Parquet | LOCAL (run in CI) | **Built and tested** | 3 |
 | Gold star schema and data quality | LOCAL | Planned | 4 |
 | React + TypeScript UI | LOCAL | Planned | 5 |
 | Streaming (file-based micro-batch) | LOCAL | Planned | 6 |
@@ -66,6 +66,7 @@ Solid lines are the local platform. Dotted lines are cloud integrations.
 | 7 | [Setup guide](docs/07-setup-guide.md) | How to reproduce the results |
 | 8 | [Technology coverage](docs/08-technology-coverage.md) | Why each technology and its alternatives |
 | 9 | [Milestone 1](docs/09-milestone-1.md) | What was built, why, evidence and limitations |
+| 10 | [Milestone 2](docs/10-milestone-2.md) | Bronze and Silver, counting rules, Spark walkthrough |
 
 Contributors and AI agents: read [AGENTS.md](AGENTS.md) first.
 

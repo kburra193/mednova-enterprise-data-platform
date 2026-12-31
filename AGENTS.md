@@ -6,7 +6,7 @@ MedNova is a synthetic healthcare data platform used as a demonstration and lear
 ## Phase gate
 - Work on **one phase at a time**, as defined in `docs/06-implementation-roadmap.md`.
 - At the end of a phase, stop, summarise what changed, and wait for the owner's approval.
-- Current position: **MVP Milestone 1 complete, awaiting approval** (see `docs/09-milestone-1.md`).
+- Current position: **MVP Milestone 2 complete, awaiting approval** (see `docs/10-milestone-2.md`).
 
 ## Honesty rules (non-negotiable)
 1. Label every component **LOCAL**, **CLOUD**, **CONCEPT** or **OPTIONAL LAB** (definitions in `README.md`).

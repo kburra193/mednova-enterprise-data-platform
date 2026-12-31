@@ -158,6 +158,8 @@ erDiagram
 | DQ-09 | Accuracy | Paid amount does not exceed allowed amount | Flag for review |
 | DQ-10 | Reconciliation | Bronze rows = Silver + quarantined + duplicates; amounts balance | Block publish |
 
+The pipeline adds DQ-00 (unreadable), DQ-11 (invalid value) and DQ-12 (orphan line); see [Milestone 2](10-milestone-2.md#reason-codes).
+
 Quarantine rows keep the original record, rule ID, batch ID and time. They are never silently fixed.
 
 Rules start as plain PySpark functions with tests. Great Expectations, Soda and dbt tests are alternatives worth knowing.

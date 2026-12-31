@@ -21,7 +21,7 @@ py -3.12 -m venv .venv
 
 Calling `.venv\Scripts\python` directly avoids having to activate the environment, which PowerShell may block.
 
-Without Java, the Spark test is reported as **skipped**. That is expected.
+Without Java or PySpark, the Spark tests are reported as **skipped**. That is expected.
 
 ## Linux or Codespaces
 
@@ -31,6 +31,9 @@ In GitHub: **Code → Codespaces → Create codespace on main**. The dev contain
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev,spark]" -c constraints.txt
 REQUIRE_SPARK=1 pytest -s
+python -m mednova.generator
+python -m mednova.pipeline
+python -m mednova.pipeline.query
 ```
 
 ## Generator options
@@ -64,4 +67,4 @@ data/raw/
   manifest/    defects.csv (ground truth), manifest.json (row counts and SHA-256)
 ```
 
-`data/` is ignored by Git: anyone can regenerate it from the seed.
+The pipeline writes to `lake/` ([layout](10-milestone-2.md#run-it)). `data/` and `lake/` are ignored by Git: anyone can regenerate it from the seed.

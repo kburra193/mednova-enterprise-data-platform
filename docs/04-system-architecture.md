@@ -69,7 +69,7 @@ Honest note: PostgreSQL `jsonb` could replace MongoDB here. MongoDB is included 
 
 | Layer | Contents | Rules | Format |
 |---|---|---|---|
-| Bronze | Data as received, plus `_source`, `_batch_id`, `_ingested_at`, `_file_name` | Append only; no business changes; CSV values kept as strings | Parquet, partitioned by source and ingest date |
+| Bronze | Data as received, plus `_source`, `_batch_id`, `_ingested_at`, `_file_name` | Append only; no business changes; each record kept as its original text | Parquet, one folder per delivered file |
 | Silver | Typed, conformed, deduplicated entities | Common schema across facilities; bad rows quarantined | Parquet, partitioned by service month |
 | Gold | Star schema and aggregates | Business logic and KPIs | Parquet, then loaded to mart or Snowflake |
 
