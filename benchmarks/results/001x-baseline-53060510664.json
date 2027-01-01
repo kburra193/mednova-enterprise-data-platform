@@ -1,0 +1,98 @@
+{
+ "scale": 1,
+ "settings": {},
+ "generate": {
+  "exit_code": 0,
+  "seconds": 1.2,
+  "peak_memory_mb": 78,
+  "peak_extra_disk_mb": 13,
+  "raw_mb": 16.9,
+  "unique_claims": 17000,
+  "delivered_records": 128169
+ },
+ "pipeline": {
+  "exit_code": 0,
+  "seconds": 38.1,
+  "peak_memory_mb": 1798,
+  "peak_extra_disk_mb": 53,
+  "spark": {
+   "tasks": 687.0,
+   "shuffle_write_mb": 28.2,
+   "spill_disk_mb": 0.0,
+   "spill_memory_mb": 0.0,
+   "gc_seconds": 1.5
+  },
+  "stage_seconds": {
+   "bronze": 7.2,
+   "silver": 24.29,
+   "reconcile": 0.44,
+   "publish": 1.68,
+   "total": 33.62
+  },
+  "counts": {
+   "reference": {
+    "input": 14323,
+    "accepted": 14323,
+    "duplicate": 0,
+    "quarantined": 0,
+    "balanced": true
+   },
+   "claim": {
+    "input": 17561,
+    "accepted": 17000,
+    "duplicate": 136,
+    "quarantined": 425,
+    "balanced": true
+   },
+   "claim_line": {
+    "input": 88146,
+    "accepted": 85359,
+    "duplicate": 612,
+    "quarantined": 2175,
+    "orphan": 0,
+    "balanced": true
+   },
+   "claim_event": {
+    "input": 48318,
+    "accepted": 48318,
+    "duplicate": 0,
+    "quarantined": 0,
+    "balanced": true
+   }
+  },
+  "records_per_second": 3364,
+  "size_mb": {
+   "bronze": 3.5,
+   "silver": 2.1,
+   "quarantine": 0.1
+  }
+ },
+ "status": "succeeded",
+ "verify": {
+  "passed": true,
+  "checks": [
+   "quarantined: expected=374 missed=0 unexpected=0",
+   "duplicates: expected=136 missed=0 unexpected=0",
+   "unknown_code_flags: expected=85 missed=0 unexpected=0",
+   "paid_over_allowed_flags: expected=68 missed=0 unexpected=0"
+  ]
+ },
+ "step_seconds": 46.4,
+ "label": "baseline",
+ "estimate": {
+  "disk_mb": 195,
+  "seconds": 108,
+  "free_disk_mb": 90389,
+  "fits": true
+ },
+ "environment": {
+  "cpus": 4,
+  "memory_mb": 16366,
+  "os": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+  "python": "3.12.16",
+  "nodes": 1,
+  "commit": "2794d3b",
+  "run_id": "53060510664"
+ },
+ "source_run": "https://github.com/kburra193/mednova-enterprise-data-platform/actions/runs/53060510664"
+}

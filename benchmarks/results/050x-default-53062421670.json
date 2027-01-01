@@ -1,0 +1,50 @@
+{
+ "scale": 50,
+ "settings": {},
+ "generate": {
+  "exit_code": 0,
+  "seconds": 46.4,
+  "peak_memory_mb": 201,
+  "peak_extra_disk_mb": 755,
+  "raw_mb": 843.7,
+  "unique_claims": 850000,
+  "delivered_records": 6364507
+ },
+ "pipeline": {
+  "exit_code": 1,
+  "seconds": 43.1,
+  "peak_memory_mb": 1933,
+  "peak_extra_disk_mb": 1077,
+  "spark": {
+   "tasks": 384.0,
+   "shuffle_write_mb": 752.1,
+   "spill_disk_mb": 219.9,
+   "spill_memory_mb": 1070.4,
+   "gc_seconds": 4.5
+  }
+ },
+ "status": "pipeline failed",
+ "error": [
+  "27/01/01 00:36:58 ERROR Executor: Exception in task 2.0 in stage 175.0 (TID 385)",
+  "java.lang.OutOfMemoryError: Java heap space",
+  "27/01/01 00:36:58 ERROR Executor: Exception in task 0.0 in stage 175.0 (TID 383)",
+  "java.lang.OutOfMemoryError: Java heap space"
+ ],
+ "label": "default",
+ "estimate": {
+  "disk_mb": 3637,
+  "seconds": 1808,
+  "free_disk_mb": 89761,
+  "fits": true
+ },
+ "environment": {
+  "cpus": 4,
+  "memory_mb": 16366,
+  "os": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+  "python": "3.12.16",
+  "nodes": 1,
+  "commit": "465d734",
+  "run_id": "53062421670"
+ },
+ "source_run": "https://github.com/kburra193/mednova-enterprise-data-platform/actions/runs/53062421670"
+}

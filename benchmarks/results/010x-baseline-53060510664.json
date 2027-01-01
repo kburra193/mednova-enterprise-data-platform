@@ -1,0 +1,98 @@
+{
+ "scale": 10,
+ "settings": {},
+ "generate": {
+  "exit_code": 0,
+  "seconds": 13.6,
+  "peak_memory_mb": 123,
+  "peak_extra_disk_mb": 168,
+  "raw_mb": 168.5,
+  "unique_claims": 170000,
+  "delivered_records": 1275661
+ },
+ "pipeline": {
+  "exit_code": 0,
+  "seconds": 67.6,
+  "peak_memory_mb": 2277,
+  "peak_extra_disk_mb": 348,
+  "spark": {
+   "tasks": 724.0,
+   "shuffle_write_mb": 328.7,
+   "spill_disk_mb": 0.0,
+   "spill_memory_mb": 0.0,
+   "gc_seconds": 10.3
+  },
+  "stage_seconds": {
+   "bronze": 9.68,
+   "silver": 50.68,
+   "reconcile": 0.43,
+   "publish": 2.59,
+   "total": 63.4
+  },
+  "counts": {
+   "reference": {
+    "input": 122323,
+    "accepted": 122323,
+    "duplicate": 0,
+    "quarantined": 0,
+    "balanced": true
+   },
+   "claim": {
+    "input": 175539,
+    "accepted": 169929,
+    "duplicate": 1360,
+    "quarantined": 4250,
+    "balanced": true
+   },
+   "claim_line": {
+    "input": 877996,
+    "accepted": 849645,
+    "duplicate": 6920,
+    "quarantined": 21431,
+    "orphan": 0,
+    "balanced": true
+   },
+   "claim_event": {
+    "input": 483400,
+    "accepted": 483400,
+    "duplicate": 0,
+    "quarantined": 0,
+    "balanced": true
+   }
+  },
+  "records_per_second": 18871,
+  "size_mb": {
+   "bronze": 34.9,
+   "silver": 19.4,
+   "quarantine": 0.5
+  }
+ },
+ "status": "succeeded",
+ "verify": {
+  "passed": true,
+  "checks": [
+   "quarantined: expected=3740 missed=0 unexpected=0",
+   "duplicates: expected=1360 missed=0 unexpected=0",
+   "unknown_code_flags: expected=850 missed=0 unexpected=0",
+   "paid_over_allowed_flags: expected=680 missed=0 unexpected=0"
+  ]
+ },
+ "step_seconds": 89.3,
+ "label": "baseline",
+ "estimate": {
+  "disk_mb": 935,
+  "seconds": 568,
+  "free_disk_mb": 90344,
+  "fits": true
+ },
+ "environment": {
+  "cpus": 4,
+  "memory_mb": 16366,
+  "os": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+  "python": "3.12.16",
+  "nodes": 1,
+  "commit": "2794d3b",
+  "run_id": "53060510664"
+ },
+ "source_run": "https://github.com/kburra193/mednova-enterprise-data-platform/actions/runs/53060510664"
+}

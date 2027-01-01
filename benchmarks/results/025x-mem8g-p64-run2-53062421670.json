@@ -1,0 +1,101 @@
+{
+ "scale": 25,
+ "settings": {
+  "MEDNOVA_DRIVER_MEMORY": "8g",
+  "MEDNOVA_SHUFFLE_PARTITIONS": "64"
+ },
+ "generate": {
+  "exit_code": 0,
+  "seconds": 32.5,
+  "peak_memory_mb": 124,
+  "peak_extra_disk_mb": 421,
+  "raw_mb": 421.9,
+  "unique_claims": 425000,
+  "delivered_records": 3181891
+ },
+ "pipeline": {
+  "exit_code": 0,
+  "seconds": 96.7,
+  "peak_memory_mb": 5260,
+  "peak_extra_disk_mb": 911,
+  "spark": {
+   "tasks": 4044.0,
+   "shuffle_write_mb": 853.0,
+   "spill_disk_mb": 0.0,
+   "spill_memory_mb": 0.0,
+   "gc_seconds": 4.0
+  },
+  "stage_seconds": {
+   "bronze": 10.43,
+   "silver": 78.8,
+   "reconcile": 0.43,
+   "publish": 2.76,
+   "total": 92.44
+  },
+  "counts": {
+   "reference": {
+    "input": 302323,
+    "accepted": 302323,
+    "duplicate": 0,
+    "quarantined": 0,
+    "balanced": true
+   },
+   "claim": {
+    "input": 438941,
+    "accepted": 424916,
+    "duplicate": 3400,
+    "quarantined": 10625,
+    "balanced": true
+   },
+   "claim_line": {
+    "input": 2193715,
+    "accepted": 2123312,
+    "duplicate": 17059,
+    "quarantined": 53344,
+    "orphan": 0,
+    "balanced": true
+   },
+   "claim_event": {
+    "input": 1208604,
+    "accepted": 1208604,
+    "duplicate": 0,
+    "quarantined": 0,
+    "balanced": true
+   }
+  },
+  "records_per_second": 32905,
+  "size_mb": {
+   "bronze": 87.3,
+   "silver": 47.8,
+   "quarantine": 1.4
+  }
+ },
+ "status": "succeeded",
+ "verify": {
+  "passed": true,
+  "checks": [
+   "quarantined: expected=9350 missed=0 unexpected=0",
+   "duplicates: expected=3400 missed=0 unexpected=0",
+   "unknown_code_flags: expected=2125 missed=0 unexpected=0",
+   "paid_over_allowed_flags: expected=1700 missed=0 unexpected=0"
+  ]
+ },
+ "step_seconds": 137.4,
+ "label": "mem8g-p64-run2",
+ "estimate": {
+  "disk_mb": 1692,
+  "seconds": 150,
+  "free_disk_mb": 89951,
+  "fits": true
+ },
+ "environment": {
+  "cpus": 4,
+  "memory_mb": 16366,
+  "os": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+  "python": "3.12.16",
+  "nodes": 1,
+  "commit": "465d734",
+  "run_id": "53062421670"
+ },
+ "source_run": "https://github.com/kburra193/mednova-enterprise-data-platform/actions/runs/53062421670"
+}

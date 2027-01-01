@@ -1,0 +1,50 @@
+{
+ "scale": 25,
+ "settings": {},
+ "generate": {
+  "exit_code": 0,
+  "seconds": 32.4,
+  "peak_memory_mb": 123,
+  "peak_extra_disk_mb": 333,
+  "raw_mb": 421.9,
+  "unique_claims": 425000,
+  "delivered_records": 3181891
+ },
+ "pipeline": {
+  "exit_code": 1,
+  "seconds": 46.2,
+  "peak_memory_mb": 1869,
+  "peak_extra_disk_mb": 472,
+  "spark": {
+   "tasks": 369.0,
+   "shuffle_write_mb": 375.9,
+   "spill_disk_mb": 21.1,
+   "spill_memory_mb": 79.7,
+   "gc_seconds": 5.5
+  }
+ },
+ "status": "pipeline failed",
+ "error": [
+  "27/01/01 00:31:52 ERROR Executor: Exception in task 3.0 in stage 175.0 (TID 371)",
+  "java.lang.OutOfMemoryError: Java heap space",
+  "\tat org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally(SparkErrorUtils.scala:86)",
+  "\tat org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally$(SparkErrorUtils.scala:83)"
+ ],
+ "label": "default-run1",
+ "estimate": {
+  "disk_mb": 4875,
+  "seconds": 2700,
+  "free_disk_mb": 90445,
+  "fits": true
+ },
+ "environment": {
+  "cpus": 4,
+  "memory_mb": 16366,
+  "os": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+  "python": "3.12.16",
+  "nodes": 1,
+  "commit": "465d734",
+  "run_id": "53062421670"
+ },
+ "source_run": "https://github.com/kburra193/mednova-enterprise-data-platform/actions/runs/53062421670"
+}

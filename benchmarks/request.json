@@ -1,110 +1,28 @@
 {
-  "note": "a: tuning at 25x, each twice. b: 10x incremental and plans, then 50x. c, d: 100x",
+  "note": "100x shuffle partition comparison on one machine, alternating order",
   "groups": {
     "a": [
       {
-        "scale": 25,
-        "label": "default-run1",
-        "settings": {}
-      },
-      {
-        "scale": 25,
-        "label": "mem8g-run1",
+        "scale": 100,
+        "label": "mem8g-p8-same-vm",
         "settings": {
           "MEDNOVA_DRIVER_MEMORY": "8g"
         }
       },
       {
-        "scale": 25,
-        "label": "mem8g-p64-run1",
+        "scale": 100,
+        "label": "mem8g-p64-same-vm",
         "settings": {
           "MEDNOVA_DRIVER_MEMORY": "8g",
           "MEDNOVA_SHUFFLE_PARTITIONS": "64"
         }
       },
       {
-        "scale": 25,
-        "label": "mem8g-p64-noaqe-run1",
-        "settings": {
-          "MEDNOVA_DRIVER_MEMORY": "8g",
-          "MEDNOVA_SHUFFLE_PARTITIONS": "64",
-          "MEDNOVA_AQE": "false"
-        }
-      },
-      {
-        "scale": 25,
-        "label": "default-run2",
-        "settings": {}
-      },
-      {
-        "scale": 25,
-        "label": "mem8g-run2",
+        "scale": 100,
+        "label": "mem8g-p8-same-vm-2",
         "settings": {
           "MEDNOVA_DRIVER_MEMORY": "8g"
         }
-      },
-      {
-        "scale": 25,
-        "label": "mem8g-p64-run2",
-        "settings": {
-          "MEDNOVA_DRIVER_MEMORY": "8g",
-          "MEDNOVA_SHUFFLE_PARTITIONS": "64"
-        }
-      },
-      {
-        "scale": 25,
-        "label": "mem8g-p64-noaqe-run2",
-        "settings": {
-          "MEDNOVA_DRIVER_MEMORY": "8g",
-          "MEDNOVA_SHUFFLE_PARTITIONS": "64",
-          "MEDNOVA_AQE": "false"
-        }
-      }
-    ],
-    "b": [
-      {
-        "scale": 10,
-        "label": "tuned-incremental",
-        "settings": {
-          "MEDNOVA_DRIVER_MEMORY": "8g",
-          "MEDNOVA_SHUFFLE_PARTITIONS": "64"
-        },
-        "incremental": true,
-        "plans": true
-      },
-      {
-        "scale": 50,
-        "label": "default",
-        "settings": {}
-      },
-      {
-        "scale": 50,
-        "label": "tuned-incremental",
-        "settings": {
-          "MEDNOVA_DRIVER_MEMORY": "8g",
-          "MEDNOVA_SHUFFLE_PARTITIONS": "64"
-        },
-        "incremental": true,
-        "plans": true
-      }
-    ],
-    "c": [
-      {
-        "scale": 100,
-        "label": "tuned-incremental",
-        "settings": {
-          "MEDNOVA_DRIVER_MEMORY": "8g",
-          "MEDNOVA_SHUFFLE_PARTITIONS": "64"
-        },
-        "incremental": true,
-        "plans": true
-      }
-    ],
-    "d": [
-      {
-        "scale": 100,
-        "label": "default",
-        "settings": {}
       }
     ]
   }

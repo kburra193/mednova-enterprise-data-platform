@@ -68,3 +68,35 @@ data/raw/
 ```
 
 The pipeline writes to `lake/` ([layout](10-milestone-2.md#run-it)). `data/` and `lake/` are ignored by Git: anyone can regenerate it from the seed.
+
+## Larger workloads, incremental runs and monitoring
+
+Check free disk first. Measured raw size is about 17 MB per scale step (1.7 GB at 100x), and a run needs several times that. **Run 25x and above on a Linux machine with enough memory, or through the benchmark workflow, not on a small laptop.**
+
+```bash
+python -m mednova.generator --scale 10 --out data/x10
+MEDNOVA_DRIVER_MEMORY=8g python -m mednova.pipeline --input data/x10 --lake lake_x10
+
+# Incremental (Delta Lake; downloads the Delta jar the first time)
+python -m mednova.pipeline.incremental --input data/x10 --lake lake_delta
+python -m mednova.generator --scale 10 --delta 1 --out data/x10_delta1
+python -m mednova.pipeline.incremental --input data/x10_delta1 --lake lake_delta
+
+python -m mednova.pipeline.monitor --lake lake_delta
+```
+
+| Variable | Spark setting |
+|---|---|
+| `MEDNOVA_DRIVER_MEMORY` | `spark.driver.memory` (Spark's default is 1g) |
+| `MEDNOVA_SHUFFLE_PARTITIONS` | `spark.sql.shuffle.partitions` |
+| `MEDNOVA_AQE` | `spark.sql.adaptive.enabled` |
+| `MEDNOVA_BROADCAST_THRESHOLD` | `spark.sql.autoBroadcastJoinThreshold` |
+| `MEDNOVA_EVENTLOG` | Folder for the Spark event log |
+
+### Benchmark workflow
+
+Edit `benchmarks/request.json` on a `milestone/**` branch and push, or start **Benchmark** from the Actions tab. Ordinary pushes do not run it. Then:
+
+```bash
+python scripts/collect_results.py <run id>
+```

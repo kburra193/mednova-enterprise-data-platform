@@ -1,0 +1,240 @@
+{
+ "scale": 50,
+ "settings": {
+  "MEDNOVA_DRIVER_MEMORY": "8g",
+  "MEDNOVA_SHUFFLE_PARTITIONS": "64"
+ },
+ "generate": {
+  "exit_code": 0,
+  "seconds": 46.5,
+  "peak_memory_mb": 201,
+  "peak_extra_disk_mb": 843,
+  "raw_mb": 843.7,
+  "unique_claims": 850000,
+  "delivered_records": 6364507
+ },
+ "pipeline": {
+  "exit_code": 0,
+  "seconds": 102.7,
+  "peak_memory_mb": 7181,
+  "peak_extra_disk_mb": 1772,
+  "spark": {
+   "tasks": 4069.0,
+   "shuffle_write_mb": 1700.3,
+   "spill_disk_mb": 0.0,
+   "spill_memory_mb": 0.0,
+   "gc_seconds": 6.4
+  },
+  "stage_seconds": {
+   "bronze": 10.07,
+   "silver": 86.89,
+   "reconcile": 0.41,
+   "publish": 2.42,
+   "total": 99.8
+  },
+  "counts": {
+   "reference": {
+    "input": 602323,
+    "accepted": 602323,
+    "duplicate": 0,
+    "quarantined": 0,
+    "balanced": true
+   },
+   "claim": {
+    "input": 877879,
+    "accepted": 849829,
+    "duplicate": 6800,
+    "quarantined": 21250,
+    "balanced": true
+   },
+   "claim_line": {
+    "input": 4391294,
+    "accepted": 4250715,
+    "duplicate": 34024,
+    "quarantined": 106555,
+    "orphan": 0,
+    "balanced": true
+   },
+   "claim_event": {
+    "input": 2417275,
+    "accepted": 2417275,
+    "duplicate": 0,
+    "quarantined": 0,
+    "balanced": true
+   }
+  },
+  "records_per_second": 61972,
+  "size_mb": {
+   "bronze": 174.7,
+   "silver": 95.0,
+   "quarantine": 2.7
+  }
+ },
+ "status": "succeeded",
+ "verify": {
+  "passed": true,
+  "checks": [
+   "quarantined: expected=18700 missed=0 unexpected=0",
+   "duplicates: expected=6800 missed=0 unexpected=0",
+   "unknown_code_flags: expected=4250 missed=0 unexpected=0",
+   "paid_over_allowed_flags: expected=3400 missed=0 unexpected=0"
+  ]
+ },
+ "plans": {
+  "join_broadcast": {
+   "median_seconds": 0.251,
+   "min_seconds": 0.222,
+   "max_seconds": 0.439,
+   "rows": 12,
+   "operators": {
+    "Exchange": 1,
+    "BroadcastExchange": 1,
+    "BroadcastHashJoin": 1,
+    "AdaptiveSparkPlan": 1
+   },
+   "partition_filters": ""
+  },
+  "join_sort_merge": {
+   "median_seconds": 0.341,
+   "min_seconds": 0.32,
+   "max_seconds": 0.522,
+   "rows": 12,
+   "operators": {
+    "Exchange": 3,
+    "SortMergeJoin": 1,
+    "AdaptiveSparkPlan": 1
+   },
+   "partition_filters": ""
+  },
+  "filter_on_partition_column": {
+   "median_seconds": 0.056,
+   "min_seconds": 0.053,
+   "max_seconds": 0.081,
+   "rows": 1,
+   "operators": {
+    "Exchange": 1,
+    "AdaptiveSparkPlan": 1
+   },
+   "partition_filters": "isnotnull(service_month#37), (service_month#37 = 2026-12)"
+  },
+  "filter_on_other_column": {
+   "median_seconds": 0.067,
+   "min_seconds": 0.058,
+   "max_seconds": 0.126,
+   "rows": 1,
+   "operators": {
+    "Exchange": 1,
+    "AdaptiveSparkPlan": 1
+   },
+   "partition_filters": ""
+  },
+  "classify_claims_plan": {
+   "Exchange": 3,
+   "SortMergeJoin": 1,
+   "Window": 2,
+   "AdaptiveSparkPlan": 1
+  }
+ },
+ "incremental_test": {
+  "initial_load": {
+   "exit_code": 0,
+   "seconds": 124.8,
+   "peak_memory_mb": 7374,
+   "peak_extra_disk_mb": 2252
+  },
+  "generate_delta": {
+   "exit_code": 0,
+   "seconds": 1.8,
+   "peak_memory_mb": 201,
+   "peak_extra_disk_mb": 0
+  },
+  "incremental": {
+   "exit_code": 0,
+   "seconds": 85.7,
+   "peak_memory_mb": 6292,
+   "peak_extra_disk_mb": 412,
+   "stage_seconds": {
+    "bronze": 12.78,
+    "reference": 5.15,
+    "ledger": 9.51,
+    "claims": 14.82,
+    "claim_lines": 18.25,
+    "events": 19.79,
+    "total": 81.48
+   },
+   "merge": {
+    "claim": {
+     "numOutputRows": 276946,
+     "numTargetRowsInserted": 8381,
+     "numTargetFilesAdded": 1,
+     "numTargetFilesRemoved": 1,
+     "numTargetRowsUpdated": 54,
+     "numTargetRowsDeleted": 0
+    },
+    "claim_line": {
+     "numOutputRows": 1385422,
+     "numTargetRowsInserted": 42052,
+     "numTargetFilesAdded": 1,
+     "numTargetFilesRemoved": 1,
+     "numTargetRowsUpdated": 289,
+     "numTargetRowsDeleted": 0
+    },
+    "claim_event": {
+     "numOutputRows": 978458,
+     "numTargetRowsInserted": 18183,
+     "numTargetFilesAdded": 1,
+     "numTargetFilesRemoved": 1,
+     "numTargetRowsUpdated": 0,
+     "numTargetRowsDeleted": 0
+    }
+   },
+   "affected_claim_numbers": 8681,
+   "status": "succeeded"
+  },
+  "full_rebuild": {
+   "exit_code": 0,
+   "seconds": 97.5,
+   "peak_memory_mb": 6373,
+   "peak_extra_disk_mb": 1420
+  },
+  "compare": {
+   "exit_code": 0,
+   "seconds": 28.6,
+   "peak_memory_mb": 2761,
+   "peak_extra_disk_mb": 0,
+   "tables": {
+    "claim": {
+     "rows": 858210,
+     "match": true
+    },
+    "claim_line": {
+     "rows": 4292767,
+     "match": true
+    },
+    "claim_event": {
+     "rows": 2435458,
+     "match": true
+    }
+   }
+  },
+  "delta_size_mb": 521.2
+ },
+ "step_seconds": 506.9,
+ "label": "tuned-incremental",
+ "estimate": {
+  "disk_mb": 3637,
+  "seconds": 1808,
+  "free_disk_mb": 89197,
+  "fits": true
+ },
+ "environment": {
+  "cpus": 4,
+  "memory_mb": 16366,
+  "os": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+  "python": "3.12.16",
+  "nodes": 1,
+  "commit": "465d734",
+  "run_id": "53062421670"
+ },
+ "source_run": "https://github.com/kburra193/mednova-enterprise-data-platform/actions/runs/53062421670"
+}
