@@ -10,9 +10,11 @@ from pyspark.sql import functions as F
 
 from mednova.pipeline import bronze, silver
 from mednova.pipeline.files import REFERENCE_TABLES, discover
+from mednova.pipeline.lock import lake_lock
 from mednova.pipeline.reconcile import ReconciliationError, check, require_balanced
 from mednova.pipeline.runlog import RunLog
 
+RULE_REFERENCES = {"facilities", "payers", "procedure_codes", "diagnosis_codes"}
 PARTITIONS = {"claim": "service_month", "claim_line": "service_month", "claim_event": "event_month"}
 
 
@@ -33,12 +35,14 @@ def _write(frame: DataFrame, folder: Path, name: str) -> None:
         frame.repartition(1).write.parquet(str(folder / name))
 
 
-def fingerprint(spark: SparkSession, folder: Path) -> dict[str, dict]:
+def fingerprint(
+    spark: SparkSession, folder: Path, fmt: str = "parquet", ignore: tuple = ()
+) -> dict[str, dict]:
     """Row count and order-independent checksum for each table."""
     result = {}
     for table in sorted(p for p in Path(folder).iterdir() if p.is_dir()):
-        frame = spark.read.parquet(str(table))
-        columns = sorted(frame.columns)
+        frame = spark.read.format(fmt).load(str(table))
+        columns = sorted(c for c in frame.columns if c not in ignore)
         row = frame.agg(
             F.count(F.lit(1)).alias("rows"),
             F.sum(F.xxhash64(*columns).cast("decimal(38,0)")).alias("checksum"),
@@ -61,7 +65,9 @@ def _build_silver(spark: SparkSession, records: DataFrame, staging: Path) -> dic
         _write(silver.silver_reference(classified, table), out, table)
         quarantine = quarantine.unionByName(silver.rejected(classified, table, "quarantined"))
         duplicates = duplicates.unionByName(silver.rejected(classified, table, "duplicate"))
-        codes[table] = [r[key] for r in spark.read.parquet(str(out / table)).select(key).collect()]
+        if table in RULE_REFERENCES:  # never pull large tables such as patients to the driver
+            ids = spark.read.parquet(str(out / table)).select(key).collect()
+            codes[table] = [r[key] for r in ids]
     counts["reference"] = {
         k: sum(row[k] for row in reference_counts.values())
         for k in ("input", "accepted", "duplicate", "quarantined")
@@ -169,8 +175,15 @@ def _publish(staging: Path, lake: Path) -> None:
 
 
 def run_pipeline(spark: SparkSession, source: Path, lake: Path) -> dict:
+    """Full rebuild of Silver from all of Bronze. Only one run per lake at a time."""
+    with lake_lock(Path(lake)):
+        return _run(spark, source, lake)
+
+
+def _run(spark: SparkSession, source: Path, lake: Path) -> dict:
     lake = Path(lake)
     run = RunLog(lake)
+    run.data["mode"] = "full"
     staging = lake / "_staging" / run.run_id
     try:
         with run.stage("bronze"):

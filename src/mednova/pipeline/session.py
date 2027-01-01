@@ -14,7 +14,10 @@ TUNABLE = {
 }
 
 
-def get_spark(app: str = "mednova") -> SparkSession:
+DELTA_PACKAGE = "io.delta:delta-spark_4.3_2.13:4.5.0"
+
+
+def get_spark(app: str = "mednova", delta: bool = False) -> SparkSession:
     os.environ.setdefault("PYSPARK_PYTHON", sys.executable)
     builder = (
         SparkSession.builder.appName(app)
@@ -26,6 +29,14 @@ def get_spark(app: str = "mednova") -> SparkSession:
         # Keep partition values as text: a hex file id must never be read as a number.
         .config("spark.sql.sources.partitionColumnTypeInference.enabled", "false")
     )
+    if delta:  # downloads the Delta jar from Maven Central the first time
+        builder = (
+            builder.config("spark.jars.packages", DELTA_PACKAGE)
+            .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
+            .config(
+                "spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog"
+            )
+        )
     for variable, setting in TUNABLE.items():
         if os.environ.get(variable):
             builder = builder.config(setting, os.environ[variable])

@@ -4,6 +4,7 @@ from pathlib import Path
 
 from mednova.generator import generate, load_config
 from mednova.generator.config import SCALES, scaled
+from mednova.generator.delta import generate_delta
 
 
 def main() -> None:
@@ -16,6 +17,7 @@ def main() -> None:
     parser.add_argument("--scale", type=int, help=f"multiply the 1x workload, e.g. {SCALES}")
     parser.add_argument("--seed", type=int)
     parser.add_argument("--defect-rate", action="append", default=[], metavar="NAME=RATE")
+    parser.add_argument("--delta", type=int, help="write follow-on delivery number N instead")
     parser.add_argument("--no-defects", action="store_true", help="produce clean data")
     args = parser.parse_args()
 
@@ -27,18 +29,17 @@ def main() -> None:
         for item in args.defect_rate:
             name, _, value = item.partition("=")
             rates[name] = float(value)
-        summary = generate(replace(config, defect_rates=rates), args.out)
+        config = replace(config, defect_rates=rates)
+        if args.delta:
+            summary = generate_delta(config, args.out, args.delta)
+        else:
+            summary = generate(config, args.out)
     except (ValueError, OSError) as error:
         parser.error(str(error))
 
-    for name in (
-        "unique_claims",
-        "claim_versions",
-        "delivered_claim_records",
-        "events",
-        "injected_defects",
-    ):
-        print(f"{name:>24}: {summary[name]:,}")
+    for name, value in summary.items():
+        if isinstance(value, int):
+            print(f"{name:>24}: {value:,}")
     print(f"written to {args.out}")
 
 

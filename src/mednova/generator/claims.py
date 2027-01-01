@@ -73,6 +73,27 @@ def _adjudicate(rng: Random, submitted: date, total: int, facility: str, as_of: 
     }
 
 
+def correct(rng: Random, claim: Claim, prices: dict, as_of: date) -> Claim | None:
+    """The next version of an adjudicated claim, or None if it would be in the future."""
+    resubmitted = claim.adjudicated_date + timedelta(days=rng.randint(1, 10))
+    if resubmitted > as_of:
+        return None
+    first = claim.lines[0]
+    changed = replace(
+        first, units=first.units + 1, charge=first.charge + prices[first.procedure_code]
+    )
+    new_lines = (changed, *claim.lines[1:])
+    new_total = sum(line.charge for line in new_lines)
+    return replace(
+        claim,
+        claim_version=claim.claim_version + 1,
+        submitted_date=resubmitted,
+        total_charge=new_total,
+        lines=new_lines,
+        **_adjudicate(rng, resubmitted, new_total, claim.facility_code, as_of),
+    )
+
+
 def build_claims(
     rng: Random, config: GeneratorConfig, reference: dict, count: int, first_number: int = 1
 ) -> list[Claim]:
@@ -117,24 +138,9 @@ def build_claims(
         # Some adjudicated claims are corrected and resubmitted as version 2.
         adjust = rng.random() < config.adjustment_rate
         if adjust and claim.adjudicated_date:
-            resubmitted = claim.adjudicated_date + timedelta(days=rng.randint(1, 10))
-            if resubmitted <= config.as_of:
-                first = claim.lines[0]
-                changed = replace(
-                    first, units=first.units + 1, charge=first.charge + prices[first.procedure_code]
-                )
-                new_lines = (changed, *claim.lines[1:])
-                new_total = sum(line.charge for line in new_lines)
-                claims.append(
-                    replace(
-                        claim,
-                        claim_version=2,
-                        submitted_date=resubmitted,
-                        total_charge=new_total,
-                        lines=new_lines,
-                        **_adjudicate(rng, resubmitted, new_total, facility, config.as_of),
-                    )
-                )
+            corrected = correct(rng, claim, prices, config.as_of)
+            if corrected:
+                claims.append(corrected)
     return claims
 
 

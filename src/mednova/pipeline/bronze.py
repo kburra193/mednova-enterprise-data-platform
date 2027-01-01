@@ -9,6 +9,22 @@ from pyspark.sql import functions as F
 from mednova.pipeline.files import SourceFile
 
 
+def frame(spark: SparkSession, source: SourceFile, run_id: str, ingested_at: datetime) -> DataFrame:
+    """One source file as Bronze rows. Reading as text keeps even a malformed line."""
+    rows = spark.read.text(str(source.path))
+    if source.header:
+        rows = rows.where(F.col("value") != source.header)
+    return rows.select(
+        F.col("value").alias("raw_record"),
+        F.lit(source.dataset).alias("dataset"),
+        F.lit(source.facility).alias("source_facility"),
+        F.lit(source.relative).alias("source_file"),
+        F.lit(source.sha256).alias("source_sha256"),
+        F.lit(run_id).alias("ingest_run_id"),
+        F.lit(ingested_at).alias("ingested_at"),
+    )
+
+
 def ingest(
     spark: SparkSession,
     files: list[SourceFile],
@@ -24,19 +40,7 @@ def ingest(
         if (target / "_SUCCESS").exists():
             result["files_skipped"] += 1
             continue
-        # Reading as text keeps the original line, even if it is malformed.
-        frame = spark.read.text(str(source.path))
-        if source.header:
-            frame = frame.where(F.col("value") != source.header)
-        frame.select(
-            F.col("value").alias("raw_record"),
-            F.lit(source.dataset).alias("dataset"),
-            F.lit(source.facility).alias("source_facility"),
-            F.lit(source.relative).alias("source_file"),
-            F.lit(source.sha256).alias("source_sha256"),
-            F.lit(run_id).alias("ingest_run_id"),
-            F.lit(ingested_at).alias("ingested_at"),
-        ).write.mode("overwrite").parquet(str(target))
+        frame(spark, source, run_id, ingested_at).write.mode("overwrite").parquet(str(target))
         result["files_new"] += 1
     return result
 

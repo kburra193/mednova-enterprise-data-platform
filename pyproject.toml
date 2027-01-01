@@ -12,7 +12,7 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff", "detect-secrets", "pytest-github-actions-annotate-failures"]
-spark = ["pyspark==4.3.0"]
+spark = ["pyspark==4.3.0", "delta-spark==4.5.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

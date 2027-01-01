@@ -13,6 +13,6 @@ def spark():
         pytest.skip("Java not found")
     from mednova.pipeline.session import get_spark
 
-    session = get_spark("mednova-tests")
+    session = get_spark("mednova-tests", delta=True)
     yield session
     session.stop()
