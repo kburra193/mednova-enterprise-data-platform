@@ -6,7 +6,7 @@ A demonstration and learning project: a data platform design for a **fictional**
 
 ## Current status
 
-**Milestone 2B is complete: Bronze and Silver tested up to 15.4 million records on one machine, with incremental processing on Delta Lake.** No Gold layer, API, UI or cloud data service exists yet. [![CI](https://github.com/kburra193/mednova-enterprise-data-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/kburra193/mednova-enterprise-data-platform/actions/workflows/ci.yml)
+**Milestone 3 is complete: a Gold star schema with KPIs, checks and dashboard data. Bronze and Silver have been tested up to 15.4 million records on one machine.** No Gold layer, API, UI or cloud data service exists yet. [![CI](https://github.com/kburra193/mednova-enterprise-data-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/kburra193/mednova-enterprise-data-platform/actions/workflows/ci.yml)
 
 | Capability | Delivery label | Status | Phase |
 |---|---|---|---|
@@ -17,7 +17,8 @@ A demonstration and learning project: a data platform design for a **fictional**
 | Scale benchmarks up to 100x ([results](docs/11-milestone-2b.md)) | LOCAL mode on CI runners | **Measured** | 2B |
 | Incremental Silver on Delta Lake | LOCAL (run in CI) | **Built and tested** | 2B |
 | Multi-node cluster, S3, orchestrator | CONCEPT | Proposed only | none |
-| Gold star schema and data quality | LOCAL | Planned | 4 |
+| Gold star schema, KPIs and SQL analytics | LOCAL (run in CI) | **Built and tested** | 4 |
+| Dashboard data (validated JSON) | LOCAL | **Built** | 4 |
 | React + TypeScript UI | LOCAL | Planned | 5 |
 | Streaming (file-based micro-batch) | LOCAL | Planned | 6 |
 | Snowflake warehouse | CLOUD | Planned | 7 |
@@ -74,6 +75,7 @@ Solid lines are the local platform. Dotted lines are cloud integrations.
 | 12 | [Production architecture](docs/12-production-architecture.md) | Proposed cluster, S3 and orchestration |
 | 13 | [Table formats](docs/13-table-formats.md) | Parquet, Delta Lake and Iceberg |
 | 14 | [Qlik comparison](docs/14-qlik-comparison.md) | The same ideas for Qlik developers |
+| 15 | [Milestone 3](docs/15-milestone-3.md) | Gold model, KPIs, checks and dashboard data |
 
 Contributors and AI agents: read [AGENTS.md](AGENTS.md) first.
 

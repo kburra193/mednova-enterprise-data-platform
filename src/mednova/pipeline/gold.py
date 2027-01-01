@@ -69,7 +69,7 @@ def _scalar(spark: SparkSession, sql: str):
 
 def check_integrity(spark: SparkSession) -> dict:
     """Every key resolves, and every table has one row per its declared grain."""
-    orphans, unknown, duplicates = {}, {}, {}
+    orphans, unknown, not_applicable, duplicates = {}, {}, {}, {}
     for fact, keys in RELATIONSHIPS.items():
         for column, (dimension, key) in keys.items():
             orphans[f"{fact}.{column}"] = _scalar(
@@ -78,9 +78,10 @@ def check_integrity(spark: SparkSession) -> dict:
                 SELECT COUNT(*) FROM {fact} f LEFT ANTI JOIN {dimension} d
                 ON f.{column} = d.{key}""",
             )
-            count = _scalar(spark, f"SELECT COUNT(*) FROM {fact} WHERE {column} = -1")
-            if count:
-                unknown[f"{fact}.{column}"] = count
+            for member, found in ((-1, unknown), (-2, not_applicable)):
+                count = _scalar(spark, f"SELECT COUNT(*) FROM {fact} WHERE {column} = {member}")
+                if count:
+                    found[f"{fact}.{column}"] = count
     for table, columns in GRAIN.items():
         duplicates[table] = _scalar(
             spark,
@@ -88,7 +89,12 @@ def check_integrity(spark: SparkSession) -> dict:
             SELECT COUNT(*) FROM (SELECT 1 FROM {table}
             GROUP BY {", ".join(columns)} HAVING COUNT(*) > 1)""",
         )
-    return {"orphan_keys": orphans, "unknown_member_rows": unknown, "grain_violations": duplicates}
+    return {
+        "orphan_keys": orphans,
+        "unknown_member_rows": unknown,
+        "not_applicable_rows": not_applicable,
+        "grain_violations": duplicates,
+    }
 
 
 def check_finances(spark: SparkSession) -> dict:

@@ -61,6 +61,7 @@ def data_quality(counts, by_reason, warnings, integrity, finances, events_exclud
                 "grain_violations": sum(integrity["grain_violations"].values()),
                 "relationships_checked": len(integrity["orphan_keys"]),
                 "unknown_member_rows": integrity["unknown_member_rows"],
+                "not_applicable_rows": integrity["not_applicable_rows"],
             },
             "financial_checks": finances,
         },

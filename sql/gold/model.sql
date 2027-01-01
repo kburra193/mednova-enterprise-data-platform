@@ -1,6 +1,7 @@
 -- Gold star schema in Spark SQL. Each block becomes one table, built in this order.
 -- Surrogate keys are hashes of the business key, so a rebuild gives the same keys.
--- Key -1 is the UNKNOWN member, so facts never carry a dangling or null key.
+-- Key -1 is the UNKNOWN member and -2 means NOT APPLICABLE, so facts never carry
+-- a dangling or null key.
 
 -- name: dim_facility
 SELECT xxhash64(facility_code) AS facility_sk, facility_code, facility_name, source_format
@@ -30,7 +31,8 @@ UNION ALL SELECT -1L, 'UNKNOWN'
 -- name: dim_denial_reason
 SELECT xxhash64(denial_reason_code) AS denial_reason_sk, denial_reason_code, description
 FROM denial_reasons
-UNION ALL SELECT -1L, 'NONE', 'Not denied'
+UNION ALL SELECT -1L, 'UNKNOWN', 'Unknown reason'
+UNION ALL SELECT -2L, 'NONE', 'Not denied'
 
 -- name: dim_claim_status
 SELECT xxhash64(status) AS status_sk, status
@@ -51,6 +53,7 @@ SELECT CAST(date_format(day, 'yyyyMMdd') AS INT) AS date_sk, day AS full_date,
        year(day) AS year, month(day) AS month, date_format(day, 'yyyy-MM') AS year_month
 FROM (SELECT explode(sequence(first_day, last_day, INTERVAL 1 DAY)) AS day FROM bounds)
 UNION ALL SELECT -1, NULL, NULL, NULL, NULL
+UNION ALL SELECT -2, NULL, NULL, NULL, NULL
 
 -- name: fact_claim
 -- Grain: one row per claim, using its latest valid version.
@@ -67,12 +70,13 @@ SELECT
     COALESCE(pr.provider_sk, -1L)                          AS provider_sk,
     COALESCE(pa.patient_sk, -1L)                           AS patient_sk,
     COALESCE(dx.diagnosis_sk, -1L)                         AS diagnosis_sk,
-    COALESCE(dr.denial_reason_sk, -1L)                     AS denial_reason_sk,
+    CASE WHEN c.status = 'DENIED' THEN COALESCE(dr.denial_reason_sk, -1L) ELSE -2L END
+                                                           AS denial_reason_sk,
     COALESCE(s.status_sk, -1L)                             AS status_sk,
     CAST(date_format(c.service_date, 'yyyyMMdd') AS INT)   AS service_date_sk,
     CAST(date_format(c.submitted_date, 'yyyyMMdd') AS INT) AS submitted_date_sk,
-    COALESCE(CASE WHEN c.status = 'PAID'
-                  THEN CAST(date_format(c.adjudicated_date, 'yyyyMMdd') AS INT) END, -1)
+    CASE WHEN c.status = 'PAID'
+         THEN CAST(date_format(c.adjudicated_date, 'yyyyMMdd') AS INT) ELSE -2 END
                                                            AS paid_date_sk,
     c.status,
     c.total_charge                                         AS billed_amount,
@@ -105,7 +109,7 @@ LEFT JOIN dim_provider pr ON pr.provider_id = c.provider_id
 LEFT JOIN dim_patient pa ON pa.patient_id = c.patient_id
 LEFT JOIN dim_diagnosis dx ON dx.diagnosis_code = c.diagnosis_code
 LEFT JOIN dim_denial_reason dr
-       ON dr.denial_reason_code = COALESCE(c.denial_reason_code, 'NONE')
+       ON dr.denial_reason_code = c.denial_reason_code
 LEFT JOIN dim_claim_status s ON s.status = c.status
 WHERE c.is_latest_version
 

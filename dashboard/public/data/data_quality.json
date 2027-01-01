@@ -1,0 +1,112 @@
+{
+ "events_excluded_from_gold": 1032,
+ "financial_checks": {
+  "claims_where_header_differs_from_lines": 0,
+  "totals": {
+   "billed vs paid + patient + contractual + denied + pending": {
+    "left": "79098632.00",
+    "match": true,
+    "right": "79098632.00"
+   },
+   "billed: fact_claim vs fact_claim_line": {
+    "left": "79098632.00",
+    "match": true,
+    "right": "79098632.00"
+   },
+   "billed: fact_claim vs monthly aggregate": {
+    "left": "79098632.00",
+    "match": true,
+    "right": "79098632.00"
+   },
+   "billed: silver latest claims vs fact_claim": {
+    "left": "79098632.00",
+    "match": true,
+    "right": "79098632.00"
+   },
+   "claims: silver distinct claims vs fact_claim": {
+    "left": "16626",
+    "match": true,
+    "right": "16626"
+   },
+   "paid: silver latest claims vs fact_claim": {
+    "left": "31624527.43",
+    "match": true,
+    "right": "31624527.43"
+   }
+  }
+ },
+ "gold_rows": {
+  "agg_revenue_cycle_monthly": 180,
+  "dim_claim_status": 6,
+  "dim_date": 94,
+  "dim_denial_reason": 8,
+  "dim_diagnosis": 101,
+  "dim_facility": 6,
+  "dim_patient": 12001,
+  "dim_payer": 13,
+  "dim_procedure": 201,
+  "dim_provider": 2001,
+  "fact_claim": 16626,
+  "fact_claim_event": 47286,
+  "fact_claim_line": 83456
+ },
+ "integrity": {
+  "grain_violations": 0,
+  "not_applicable_rows": {
+   "fact_claim.denial_reason_sk": 15089,
+   "fact_claim.paid_date_sk": 5251
+  },
+  "orphan_keys": 0,
+  "relationships_checked": 16,
+  "unknown_member_rows": {
+   "fact_claim_line.procedure_sk": 85
+  }
+ },
+ "kind": "data_quality",
+ "quarantine_by_reason": {
+  "claim DQ-01": 68,
+  "claim DQ-02": 102,
+  "claim DQ-03": 51,
+  "claim DQ-05": 85,
+  "claim DQ-06": 68,
+  "claim DQ-07": 51
+ },
+ "reconciliation": {
+  "claim": {
+   "accepted": 17000,
+   "balanced": true,
+   "duplicate": 136,
+   "input": 17561,
+   "quarantined": 425
+  },
+  "claim_event": {
+   "accepted": 48318,
+   "balanced": true,
+   "duplicate": 0,
+   "input": 48318,
+   "quarantined": 0
+  },
+  "claim_line": {
+   "accepted": 85359,
+   "balanced": true,
+   "duplicate": 612,
+   "input": 88146,
+   "orphan": 0,
+   "quarantined": 2175
+  },
+  "reference": {
+   "accepted": 14323,
+   "balanced": true,
+   "duplicate": 0,
+   "input": 14323,
+   "quarantined": 0
+  }
+ },
+ "schema_version": 1,
+ "source": "Silver and Gold run logs for the 1x synthetic dataset",
+ "synthetic": true,
+ "warnings": {
+  "newer_version_quarantined": 0,
+  "paid_exceeds_allowed": 68
+ }
+}
