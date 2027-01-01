@@ -18,6 +18,10 @@ concurrency:
 jobs:
   benchmark:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [a, b, c, d]
     timeout-minutes: 350
     steps:
       - uses: actions/checkout@v7
@@ -31,10 +35,10 @@ jobs:
           cache: pip
           cache-dependency-path: constraints.txt
       - run: pip install -e ".[spark]" -c constraints.txt
-      - run: python scripts/benchmark.py
+      - run: python scripts/benchmark.py ${{ matrix.group }}
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: benchmark-results
+          name: benchmark-results-${{ matrix.group }}
           path: bench_out/
           if-no-files-found: ignore
