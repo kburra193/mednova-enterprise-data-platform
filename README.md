@@ -6,7 +6,7 @@ A demonstration and learning project: a data platform design for a **fictional**
 
 ## Current status
 
-**Milestone 2 is complete: a tested generator and a Spark Bronze and Silver pipeline.** No Gold layer, API, UI or cloud data service exists yet. [![CI](https://github.com/kburra193/mednova-enterprise-data-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/kburra193/mednova-enterprise-data-platform/actions/workflows/ci.yml)
+**Milestone 2B is complete: Bronze and Silver tested up to 15.4 million records on one machine, with incremental processing on Delta Lake.** No Gold layer, API, UI or cloud data service exists yet. [![CI](https://github.com/kburra193/mednova-enterprise-data-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/kburra193/mednova-enterprise-data-platform/actions/workflows/ci.yml)
 
 | Capability | Delivery label | Status | Phase |
 |---|---|---|---|
@@ -14,6 +14,9 @@ A demonstration and learning project: a data platform design for a **fictional**
 | Continuous integration (GitHub Actions) running tests and the full pipeline | CLOUD | **Running** | 1 |
 | PostgreSQL, MongoDB, FastAPI | LOCAL | Planned | 2 |
 | PySpark Bronze/Silver on Parquet | LOCAL (run in CI) | **Built and tested** | 3 |
+| Scale benchmarks up to 100x ([results](docs/11-milestone-2b.md)) | LOCAL mode on CI runners | **Measured** | 2B |
+| Incremental Silver on Delta Lake | LOCAL (run in CI) | **Built and tested** | 2B |
+| Multi-node cluster, S3, orchestrator | CONCEPT | Proposed only | none |
 | Gold star schema and data quality | LOCAL | Planned | 4 |
 | React + TypeScript UI | LOCAL | Planned | 5 |
 | Streaming (file-based micro-batch) | LOCAL | Planned | 6 |
@@ -67,6 +70,10 @@ Solid lines are the local platform. Dotted lines are cloud integrations.
 | 8 | [Technology coverage](docs/08-technology-coverage.md) | Why each technology and its alternatives |
 | 9 | [Milestone 1](docs/09-milestone-1.md) | What was built, why, evidence and limitations |
 | 10 | [Milestone 2](docs/10-milestone-2.md) | Bronze and Silver, counting rules, Spark walkthrough |
+| 11 | [Milestone 2B](docs/11-milestone-2b.md) | Benchmarks, tuning, incremental processing |
+| 12 | [Production architecture](docs/12-production-architecture.md) | Proposed cluster, S3 and orchestration |
+| 13 | [Table formats](docs/13-table-formats.md) | Parquet, Delta Lake and Iceberg |
+| 14 | [Qlik comparison](docs/14-qlik-comparison.md) | The same ideas for Qlik developers |
 
 Contributors and AI agents: read [AGENTS.md](AGENTS.md) first.
 

@@ -51,6 +51,8 @@ Assumes about 4 hours of your time on each of Friday, Saturday and Sunday, mostl
 
 Each checkpoint ends with a short summary and waits for your approval.
 
+**Added 31 December 2026:** Milestone 2B (scale, incremental processing, benchmarks) was inserted before M3. Later checkpoints keep their order; see the [2B report](11-milestone-2b.md).
+
 ## If things slip
 
 | Trigger | Action |
