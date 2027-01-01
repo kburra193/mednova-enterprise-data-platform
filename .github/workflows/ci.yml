@@ -68,6 +68,12 @@ jobs:
           echo "::notice title=Ground truth::$(grep expected= step.log | tr -s ' ' | tr '\n' ';')"
           python -m mednova.pipeline.query 2>&1 | tee step.log
           python scripts/ci_report.py lake
+      - name: Build Gold, run analytics and check dashboard data
+        run: |
+          set -o pipefail
+          python -m mednova.pipeline.gold --queries 2>&1 | tee gold.log
+          python -m mednova.pipeline.export --out fresh_export
+          python scripts/ci_gold.py fresh_export
       - uses: actions/upload-artifact@v7
         if: always()
         with:
