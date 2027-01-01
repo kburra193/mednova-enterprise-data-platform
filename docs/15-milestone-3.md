@@ -74,6 +74,19 @@ erDiagram
 - Billed = paid + patient share + contractual adjustment + denied + pending, to the cent.
 - Claim header equals the sum of its lines.
 
+## Verified results (CI, 1x dataset)
+
+[CI run 53071736524](https://github.com/kburra193/mednova-enterprise-data-platform/actions/runs/53071736524): Ubuntu runner, Java 17, Spark 4.3.0.
+
+| Measure | Result |
+|---|---|
+| Spark tests | 21 passed, 0 failed |
+| Fact rows | 16,626 claims; 83,456 lines; 47,286 status events |
+| Relationships checked | 16, with no orphan keys or grain violations |
+| Billed (Silver, facts and aggregate) | 79,098,632.00 |
+| Paid (Silver and claim fact) | 31,624,527.43 |
+| Claims whose header differs from their lines | 0 |
+
 ## Business metrics versus engineering metrics
 
 | File in `dashboard/public/data/` | `kind` | What it describes |

@@ -1,0 +1,250 @@
+{
+ "by_facility": [
+  {
+   "billed": 22336706.0,
+   "claims": 4702,
+   "facility_code": "HSP01",
+   "facility_name": "MedNova North Hospital",
+   "first_pass_denial_rate": 0.0961,
+   "paid": 9182749.18
+  },
+  {
+   "billed": 17584030.0,
+   "claims": 3685,
+   "facility_code": "HSP02",
+   "facility_name": "MedNova South Hospital",
+   "first_pass_denial_rate": 0.1146,
+   "paid": 7061414.76
+  },
+  {
+   "billed": 15989336.0,
+   "claims": 3362,
+   "facility_code": "HSP03",
+   "facility_name": "MedNova East Hospital",
+   "first_pass_denial_rate": 0.1219,
+   "paid": 6373595.88
+  },
+  {
+   "billed": 13992027.0,
+   "claims": 2948,
+   "facility_code": "HSP04",
+   "facility_name": "MedNova West Hospital",
+   "first_pass_denial_rate": 0.1311,
+   "paid": 5504566.91
+  },
+  {
+   "billed": 9196533.0,
+   "claims": 1929,
+   "facility_code": "HSP05",
+   "facility_name": "MedNova Central Hospital",
+   "first_pass_denial_rate": 0.1525,
+   "paid": 3502200.7
+  }
+ ],
+ "by_payer": [
+  {
+   "claims": 1409,
+   "denial_rank": 1,
+   "first_pass_denial_rate": 0.1407,
+   "payer_name": "Synthetic Payer 01"
+  },
+  {
+   "claims": 1384,
+   "denial_rank": 2,
+   "first_pass_denial_rate": 0.1337,
+   "payer_name": "Synthetic Payer 12"
+  },
+  {
+   "claims": 1378,
+   "denial_rank": 3,
+   "first_pass_denial_rate": 0.1314,
+   "payer_name": "Synthetic Payer 06"
+  },
+  {
+   "claims": 1374,
+   "denial_rank": 4,
+   "first_pass_denial_rate": 0.1217,
+   "payer_name": "Synthetic Payer 04"
+  },
+  {
+   "claims": 1377,
+   "denial_rank": 5,
+   "first_pass_denial_rate": 0.1184,
+   "payer_name": "Synthetic Payer 10"
+  },
+  {
+   "claims": 1350,
+   "denial_rank": 6,
+   "first_pass_denial_rate": 0.1168,
+   "payer_name": "Synthetic Payer 05"
+  },
+  {
+   "claims": 1372,
+   "denial_rank": 7,
+   "first_pass_denial_rate": 0.1159,
+   "payer_name": "Synthetic Payer 02"
+  },
+  {
+   "claims": 1364,
+   "denial_rank": 8,
+   "first_pass_denial_rate": 0.1123,
+   "payer_name": "Synthetic Payer 08"
+  },
+  {
+   "claims": 1443,
+   "denial_rank": 9,
+   "first_pass_denial_rate": 0.1106,
+   "payer_name": "Synthetic Payer 11"
+  },
+  {
+   "claims": 1425,
+   "denial_rank": 10,
+   "first_pass_denial_rate": 0.1091,
+   "payer_name": "Synthetic Payer 09"
+  },
+  {
+   "claims": 1364,
+   "denial_rank": 11,
+   "first_pass_denial_rate": 0.1066,
+   "payer_name": "Synthetic Payer 07"
+  },
+  {
+   "claims": 1386,
+   "denial_rank": 12,
+   "first_pass_denial_rate": 0.0998,
+   "payer_name": "Synthetic Payer 03"
+  }
+ ],
+ "denial_reasons": [
+  {
+   "claims": 281,
+   "denial_reason_code": "SYN-DR-04",
+   "denied": 1322095.0,
+   "description": "Duplicate submission"
+  },
+  {
+   "claims": 265,
+   "denial_reason_code": "SYN-DR-01",
+   "denied": 1319689.0,
+   "description": "Missing prior authorization"
+  },
+  {
+   "claims": 253,
+   "denial_reason_code": "SYN-DR-05",
+   "denied": 1236151.0,
+   "description": "Filing limit exceeded"
+  },
+  {
+   "claims": 261,
+   "denial_reason_code": "SYN-DR-06",
+   "denied": 1185683.0,
+   "description": "Not medically necessary"
+  },
+  {
+   "claims": 239,
+   "denial_reason_code": "SYN-DR-03",
+   "denied": 1119813.0,
+   "description": "Coding inconsistency"
+  },
+  {
+   "claims": 238,
+   "denial_reason_code": "SYN-DR-02",
+   "denied": 1114042.0,
+   "description": "Member not eligible"
+  }
+ ],
+ "disclaimer": "Invented data about a fictional health system. Not real results.",
+ "kind": "business",
+ "kpis": {
+  "avg_days_to_payment": 15.49,
+  "billed": 79098632.0,
+  "claims": 16626,
+  "days_in_ar": 20.14,
+  "first_pass_denial_rate": 0.1181,
+  "net_collection_ratio": 0.9007,
+  "open_receivables": 17697514.0,
+  "paid": 31624527.43,
+  "paid_without_correction_rate": 0.8564
+ },
+ "monthly_trend": [
+  {
+   "billed": 27194572.0,
+   "claims": 5693,
+   "first_pass_denial_rate": 0.1203,
+   "paid": 14025431.22,
+   "running_billed": 27194572.0,
+   "service_month": "2026-10"
+  },
+  {
+   "billed": 26098687.0,
+   "claims": 5510,
+   "first_pass_denial_rate": 0.1185,
+   "paid": 12957037.37,
+   "running_billed": 53293259.0,
+   "service_month": "2026-11"
+  },
+  {
+   "billed": 25805373.0,
+   "claims": 5423,
+   "first_pass_denial_rate": 0.1105,
+   "paid": 4642058.84,
+   "running_billed": 79098632.0,
+   "service_month": "2026-12"
+  }
+ ],
+ "schema_version": 1,
+ "source": "Gold tables built from the 1x synthetic dataset (seed 42)",
+ "synthetic": true,
+ "top_procedures": [
+  {
+   "billed": 868666.0,
+   "procedure_code": "SYN-PR-096",
+   "units": 986
+  },
+  {
+   "billed": 819468.0,
+   "procedure_code": "SYN-PR-099",
+   "units": 927
+  },
+  {
+   "billed": 809100.0,
+   "procedure_code": "SYN-PR-190",
+   "units": 900
+  },
+  {
+   "billed": 767367.0,
+   "procedure_code": "SYN-PR-130",
+   "units": 873
+  },
+  {
+   "billed": 761016.0,
+   "procedure_code": "SYN-PR-108",
+   "units": 857
+  },
+  {
+   "billed": 754202.0,
+   "procedure_code": "SYN-PR-186",
+   "units": 859
+  },
+  {
+   "billed": 749812.0,
+   "procedure_code": "SYN-PR-166",
+   "units": 854
+  },
+  {
+   "billed": 747355.0,
+   "procedure_code": "SYN-PR-003",
+   "units": 917
+  },
+  {
+   "billed": 731952.0,
+   "procedure_code": "SYN-PR-168",
+   "units": 897
+  },
+  {
+   "billed": 717400.0,
+   "procedure_code": "SYN-PR-152",
+   "units": 844
+  }
+ ]
+}
