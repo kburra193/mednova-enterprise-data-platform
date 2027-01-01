@@ -31,7 +31,7 @@ def expected_from_source(root):
     rejected = {tuple(key) for kind, *key in read_manifest(root) if kind in rejected_types}
     valid = {key: rows[0] for key, rows in headers.items() if key not in rejected}
     latest = {}
-    for (facility, number, version), row in sorted(valid.items()):
+    for (facility, number, _), row in sorted(valid.items()):
         latest[facility, number] = row
     first = [row for (_, _, version), row in valid.items() if version == 1]
     return {
