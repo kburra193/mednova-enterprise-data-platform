@@ -66,3 +66,7 @@ logs/
 .claude/settings.local.json
 .DS_Store
 Thumbs.db
+
+# Benchmark scratch space
+/bench_work/
+/bench_out/

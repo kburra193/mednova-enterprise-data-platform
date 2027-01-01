@@ -1,0 +1,8 @@
+{
+  "note": "Baseline: the Milestone 2 pipeline logic with default Spark settings",
+  "steps": [
+    {"scale": 1, "label": "baseline"},
+    {"scale": 1, "label": "baseline-repeat"},
+    {"scale": 10, "label": "baseline"}
+  ]
+}

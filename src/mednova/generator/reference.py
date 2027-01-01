@@ -1,5 +1,6 @@
 """Reference data: facilities, payers, providers, patients and code lists. All invented."""
 
+from collections.abc import Sequence
 from random import Random
 
 from mednova.money import to_text
@@ -22,6 +23,23 @@ DENIAL_REASONS = [
     ("SYN-DR-05", "Filing limit exceeded"),
     ("SYN-DR-06", "Not medically necessary"),
 ]
+
+
+class FacilityIds(Sequence):
+    """The ids that belong to one facility, computed on demand instead of stored in a list.
+
+    Id number i belongs to facility i % 5, so each facility's ids are every fifth number.
+    """
+
+    def __init__(self, prefix: str, width: int, count: int, facility_index: int) -> None:
+        self.prefix, self.width = prefix, width
+        self.numbers = range(facility_index or len(FACILITIES), count + 1, len(FACILITIES))
+
+    def __len__(self) -> int:
+        return len(self.numbers)
+
+    def __getitem__(self, index: int) -> str:
+        return f"{self.prefix}{self.numbers[index]:0{self.width}d}"
 
 
 def build_reference(rng: Random, patients: int, providers: int) -> dict[str, list[dict]]:

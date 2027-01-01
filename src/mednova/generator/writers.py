@@ -3,7 +3,7 @@
 import csv
 import hashlib
 import json
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 from random import Random
 
@@ -106,21 +106,92 @@ def _json_claim(c: Claim) -> dict:
     }
 
 
-def _write_csv(path: Path, columns: list[str], rows: list[dict]) -> int:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=columns, lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
-    return len(rows)
+class CsvSink:
+    """Append rows batch by batch, so memory use does not grow with the dataset."""
+
+    def __init__(self, path: Path, columns: list[str]) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        self.handle = path.open("w", encoding="utf-8", newline="")
+        self.writer = csv.DictWriter(self.handle, fieldnames=columns, lineterminator="\n")
+        self.writer.writeheader()
+        self.rows = 0
+
+    def write(self, rows: list[dict]) -> None:
+        self.writer.writerows(rows)
+        self.rows += len(rows)
 
 
-def _write_ndjson(path: Path, rows: list[dict]) -> int:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8", newline="\n") as handle:
+class NdjsonSink:
+    def __init__(self, path: Path) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        self.handle = path.open("w", encoding="utf-8", newline="\n")
+        self.rows = 0
+
+    def write(self, rows: list[dict]) -> None:
         for row in rows:
-            handle.write(json.dumps(row, separators=(",", ":")) + "\n")
-    return len(rows)
+            self.handle.write(json.dumps(row, separators=(",", ":")) + "\n")
+        self.rows += len(rows)
+
+
+DEFECT_COLUMNS = ["defect_type", "rule_id", "facility_code", "claim_number", "claim_version"]
+
+
+def open_sinks(out: Path) -> dict:
+    sinks: dict = {}
+    for code, _, source_format, _ in FACILITIES:
+        folder = f"claims/{code}"
+        if source_format == "csv":
+            sinks[f"{folder}/claims.csv"] = CsvSink(out / folder / "claims.csv", CLAIM_COLUMNS)
+            sinks[f"{folder}/claim_lines.csv"] = CsvSink(
+                out / folder / "claim_lines.csv", LINE_COLUMNS
+            )
+        else:
+            sinks[f"{folder}/claims.ndjson"] = NdjsonSink(out / folder / "claims.ndjson")
+    sinks["events/claim_status_events.ndjson"] = NdjsonSink(
+        out / "events" / "claim_status_events.ndjson"
+    )
+    sinks["manifest/defects.csv"] = CsvSink(out / "manifest" / "defects.csv", DEFECT_COLUMNS)
+    return sinks
+
+
+def write_batch(sinks: dict, delivered: list[Claim], events: list[dict], defects: list[dict]):
+    for code, _, source_format, _ in FACILITIES:
+        mine = [c for c in delivered if c.facility_code == code]
+        folder = f"claims/{code}"
+        if source_format == "csv":
+            sinks[f"{folder}/claims.csv"].write([_csv_claim(c) for c in mine])
+            sinks[f"{folder}/claim_lines.csv"].write([line for c in mine for line in _csv_lines(c)])
+        else:
+            sinks[f"{folder}/claims.ndjson"].write([_json_claim(c) for c in mine])
+    sinks["events/claim_status_events.ndjson"].write(events)
+    sinks["manifest/defects.csv"].write(defects)
+
+
+def finish(out: Path, config: GeneratorConfig, sinks: dict, totals: dict) -> dict:
+    """Close the files and write the manifest summary."""
+    for sink in sinks.values():
+        sink.handle.close()
+    settings = {
+        k: (v if isinstance(v, int | float | dict) else str(v)) for k, v in asdict(config).items()
+    }
+    files = {}
+    for name, sink in sorted(sinks.items()):
+        with (out / name).open("rb") as handle:  # read in chunks, not all at once
+            files[name] = {
+                "rows": sink.rows,
+                "sha256": hashlib.file_digest(handle, "sha256").hexdigest(),
+            }
+    summary = {"settings": settings, **totals, "files": files}
+    (out / "manifest" / "manifest.json").write_text(
+        json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n"
+    )
+    return summary
+
+
+def batch_stream(config: GeneratorConfig, name: str, batch: int) -> Random:
+    """Batch 0 keeps the original seed names, so a 1x dataset is unchanged."""
+    suffix = f":{batch}" if batch else ""
+    return Random(f"{config.seed}:{name}{suffix}")
 
 
 def generate(config: GeneratorConfig, out: Path) -> dict:
@@ -128,62 +199,39 @@ def generate(config: GeneratorConfig, out: Path) -> dict:
     out = Path(out)
 
     # One random stream per concern: changing defect rates leaves the clean data unchanged.
-    def stream(name: str) -> Random:
-        return Random(f"{config.seed}:{name}")
-
-    reference = build_reference(stream("reference"), config.patients, config.providers)
-    claims = build_claims(stream("claims"), config, reference)
-    events = build_events(stream("events"), claims)
-    delivered, defects = inject_defects(stream("defects"), claims, config)
-
-    rows: dict[str, int] = {}
+    reference = build_reference(
+        Random(f"{config.seed}:reference"), config.patients, config.providers
+    )
+    sinks = open_sinks(out)
     for name, table in reference.items():
-        rows[f"reference/{name}.csv"] = _write_csv(
-            out / "reference" / f"{name}.csv", list(table[0]), table
+        sink = sinks[f"reference/{name}.csv"] = CsvSink(
+            out / "reference" / f"{name}.csv", list(table[0])
         )
+        sink.write(table)
+    del reference["patients"]  # claims compute patient ids, so the rows can be freed
 
-    for code, _, source_format, _ in FACILITIES:
-        mine = [c for c in delivered if c.facility_code == code]
-        folder = f"claims/{code}"
-        if source_format == "csv":
-            rows[f"{folder}/claims.csv"] = _write_csv(
-                out / folder / "claims.csv", CLAIM_COLUMNS, [_csv_claim(c) for c in mine]
-            )
-            rows[f"{folder}/claim_lines.csv"] = _write_csv(
-                out / folder / "claim_lines.csv",
-                LINE_COLUMNS,
-                [line for c in mine for line in _csv_lines(c)],
-            )
-        else:
-            rows[f"{folder}/claims.ndjson"] = _write_ndjson(
-                out / folder / "claims.ndjson", [_json_claim(c) for c in mine]
-            )
-
-    rows["events/claim_status_events.ndjson"] = _write_ndjson(
-        out / "events" / "claim_status_events.ndjson", events
+    totals = dict.fromkeys(
+        [
+            "unique_claims",
+            "claim_versions",
+            "delivered_claim_records",
+            "events",
+            "injected_defects",
+        ],
+        0,
     )
-    rows["manifest/defects.csv"] = _write_csv(
-        out / "manifest" / "defects.csv",
-        ["defect_type", "rule_id", "facility_code", "claim_number", "claim_version"],
-        defects,
-    )
-
-    summary = {
-        "settings": {
-            k: (v if isinstance(v, int | float | dict) else str(v))
-            for k, v in asdict(config).items()
-        },
-        "unique_claims": len({c.claim_number for c in claims}),
-        "claim_versions": len(claims),
-        "delivered_claim_records": len(delivered),
-        "events": len(events),
-        "injected_defects": len(defects),
-        "files": {
-            name: {"rows": count, "sha256": hashlib.sha256((out / name).read_bytes()).hexdigest()}
-            for name, count in sorted(rows.items())
-        },
-    }
-    (out / "manifest" / "manifest.json").write_text(
-        json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n"
-    )
-    return summary
+    for batch, start in enumerate(range(0, config.claims, config.batch_size)):
+        count = min(config.batch_size, config.claims - start)
+        part = replace(config, claims=max(count, 5))
+        claims = build_claims(
+            batch_stream(config, "claims", batch), config, reference, count, start + 1
+        )
+        events = build_events(batch_stream(config, "events", batch), claims, totals["events"] + 1)
+        delivered, defects = inject_defects(batch_stream(config, "defects", batch), claims, part)
+        write_batch(sinks, delivered, events, defects)
+        totals["unique_claims"] += count
+        totals["claim_versions"] += len(claims)
+        totals["delivered_claim_records"] += len(delivered)
+        totals["events"] += len(events)
+        totals["injected_defects"] += len(defects)
+    return finish(out, config, sinks, totals)

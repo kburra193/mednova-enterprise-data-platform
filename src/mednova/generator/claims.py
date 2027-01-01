@@ -5,7 +5,7 @@ from datetime import date, datetime, time, timedelta
 from random import Random
 
 from mednova.generator.config import GeneratorConfig
-from mednova.generator.reference import FACILITIES
+from mednova.generator.reference import FACILITIES, FacilityIds
 from mednova.money import to_cents
 
 
@@ -73,23 +73,22 @@ def _adjudicate(rng: Random, submitted: date, total: int, facility: str, as_of: 
     }
 
 
-def build_claims(rng: Random, config: GeneratorConfig, reference: dict) -> list[Claim]:
+def build_claims(
+    rng: Random, config: GeneratorConfig, reference: dict, count: int, first_number: int = 1
+) -> list[Claim]:
+    """Build one batch. Claim numbers continue from `first_number`, so they are unique."""
     prices = {p["procedure_code"]: to_cents(p["unit_price"]) for p in reference["procedure_codes"]}
     codes = list(prices)
     facilities = [f[0] for f in FACILITIES]
     weights = [f[3] for f in FACILITIES]
-    patients = {
-        c: [p["patient_id"] for p in reference["patients"] if p["facility_code"] == c]
-        for c in facilities
-    }
+    patients = {c: FacilityIds("SYN-PAT-", 6, config.patients, i) for i, c in enumerate(facilities)}
     providers = {
-        c: [p["provider_id"] for p in reference["providers"] if p["facility_code"] == c]
-        for c in facilities
+        c: FacilityIds("SYN-PRV-", 5, config.providers, i) for i, c in enumerate(facilities)
     }
     days = (config.service_end - config.service_start).days
 
     claims: list[Claim] = []
-    for number in range(1, config.claims + 1):
+    for number in range(first_number, first_number + count):
         facility = rng.choices(facilities, weights)[0]
         service = config.service_start + timedelta(days=rng.randint(0, days))
         submitted = min(service + timedelta(days=rng.randint(0, 10)), config.as_of)
@@ -139,7 +138,7 @@ def build_claims(rng: Random, config: GeneratorConfig, reference: dict) -> list[
     return claims
 
 
-def build_events(rng: Random, claims: list[Claim]) -> list[dict]:
+def build_events(rng: Random, claims: list[Claim], first_id: int = 1) -> list[dict]:
     """Status history for each claim version, ordered by event time."""
 
     def moment(day: date, hour: int) -> str:
@@ -165,4 +164,6 @@ def build_events(rng: Random, claims: list[Claim]) -> list[dict]:
                 }
             )
     events.sort(key=lambda e: (e["event_time"], e["claim_number"], e["claim_version"]))
-    return [{"event_id": f"SYN-EVT-{i:08d}", **event} for i, event in enumerate(events, start=1)]
+    return [
+        {"event_id": f"SYN-EVT-{i:08d}", **event} for i, event in enumerate(events, start=first_id)
+    ]

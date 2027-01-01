@@ -67,6 +67,11 @@ class SourceFile:
         return lines - 1 if self.header else lines
 
 
+def _sha256(path: Path) -> str:
+    with path.open("rb") as handle:  # chunked: source files can be very large
+        return hashlib.file_digest(handle, "sha256").hexdigest()
+
+
 def _source(root: Path, path: Path, dataset: str, facility: str, columns) -> SourceFile:
     header = ",".join(columns) if columns else None
     if header:
@@ -80,7 +85,7 @@ def _source(root: Path, path: Path, dataset: str, facility: str, columns) -> Sou
         dataset,
         facility,
         header,
-        hashlib.sha256(path.read_bytes()).hexdigest(),
+        _sha256(path),
     )
 
 

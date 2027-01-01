@@ -4,7 +4,9 @@ from dataclasses import replace
 import pytest
 
 from mednova.generator import GeneratorConfig, generate, load_config
+from mednova.generator.config import scaled
 from mednova.money import to_cents, to_text
+from mednova.validation import _read_ndjson, find_violations, read_claims, read_manifest
 
 
 def digest(summary: dict) -> str:
@@ -68,3 +70,33 @@ def test_unknown_setting_in_file_is_rejected(tmp_path):
     path.write_text("clams = 5\n", encoding="utf-8")
     with pytest.raises(ValueError, match="clams"):
         load_config(path)
+
+
+def test_batches_give_unique_ids_and_consistent_relationships(tmp_path, config):
+    batched = replace(config, batch_size=128)  # 1,000 claims in eight batches
+    summary = generate(batched, tmp_path)
+    assert summary["files"] == generate(batched, tmp_path / "again")["files"]
+    headers, lines = read_claims(tmp_path)
+    assert len({number for _, number, _ in headers}) == config.claims
+    events = _read_ndjson(tmp_path / "events" / "claim_status_events.ndjson")
+    assert len({e["event_id"] for e in events}) == len(events)
+    assert find_violations(tmp_path) == read_manifest(tmp_path)
+    assert all(lines[key] for key in headers)
+
+
+def test_batches_are_not_copies_of_each_other(tmp_path, config):
+    generate(replace(config, batch_size=500, defect_rates={}), tmp_path)
+    headers, _ = read_claims(tmp_path)
+    amounts = {
+        int(n[-7:]): rows[0]["total_charge"] for (_, n, v), rows in headers.items() if v == 1
+    }
+    assert [amounts[i] for i in range(1, 501)] != [amounts[i] for i in range(501, 1001)]
+
+
+def test_scale_multiplies_claims_and_patients(config):
+    big = scaled(config, 25)
+    assert (big.claims, big.patients, big.providers) == (
+        config.claims * 25,
+        config.patients * 25,
+        config.providers,
+    )
